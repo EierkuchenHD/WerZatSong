@@ -261,7 +261,7 @@
     "threads_minimum_memory": "Seulement {free} Go de mémoire sont libres, moins que les {kept} Go gardés libres pour les autres programmes plus les {perThread} Go dont un fil a besoin pendant qu'il charge un fichier de la base de données, donc un seul fil sera utilisé au lieu de {threads}.",
     "low_disk_space": "Seulement {free} Go sont libres sur {drive}: temp/, logs/ ou le cache d'empreintes pourraient ne pas être enregistrés, et avec eux les résultats de cette recherche.",
     "threads_left_free": "{threads} des {total} fils du processeur sont demandés, et {left} restent aux autres programmes, qui en occupent environ {busy} en ce moment. --threads ou THREADS dans le fichier .env en demande un autre nombre.",
-    "using_threads": "Utilisation de {count} fil(s) simultané(s) pour le traitement.",
+    "using_threads": "Utilisation de {count} fil(s) simultané(s) au maximum pour le traitement.",
     "searching_files_with_mode": "Recherche de {count} fichier(s) audio avec le mode: {modes}.",
     "searching_files_with_modes": "Recherche de {count} fichier(s) audio avec les modes: {modes}.",
     "audio_files_trim_notice": "Les fichiers audio seront raccourcis à {trim} secondes pour tous les modes de recherche.",

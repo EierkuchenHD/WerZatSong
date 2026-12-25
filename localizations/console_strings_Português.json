@@ -261,7 +261,7 @@
     "threads_minimum_memory": "Só há {free} GB de memória livre, menos que os {kept} GB deixados livres para os outros programas mais os {perThread} GB de que uma thread precisa enquanto carrega um arquivo do banco de dados, então será usada só uma thread em vez de {threads}.",
     "low_disk_space": "Só há {free} GB livres em {drive}: temp/, logs/ ou o cache de impressões digitais podem não ser salvos, e com eles os resultados desta busca.",
     "threads_left_free": "São pedidas {threads} das {total} threads do processador, deixando {left} para os outros programas, que agora ocupam cerca de {busy}. --threads ou THREADS no arquivo .env pede outro número.",
-    "using_threads": "Utilizando {count} thread(s) simultânea(s) para o processamento.",
+    "using_threads": "Utilizando até {count} thread(s) simultânea(s) para o processamento.",
     "searching_files_with_mode": "Pesquisando {count} arquivo(s) de áudio com o modo: {modes}.",
     "searching_files_with_modes": "Pesquisando {count} arquivo(s) de áudio com os modos: {modes}.",
     "audio_files_trim_notice": "Os arquivos de áudio serão encurtados para {trim} segundos em todos os modos de pesquisa.",

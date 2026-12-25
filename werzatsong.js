@@ -1559,8 +1559,11 @@ function setupAudfprint(folder){
 // stopped with it instead of matching on with nobody reading its results.
 let audfprintWorker = null
 function startAudfprint(env){
-    if(audfprintWorker && audfprintWorker.child.exitCode === null)
+    // One that has ended since, by itself or stopped by the system, is replaced.
+    if(audfprintWorker && audfprintWorker.child.exitCode === null && audfprintWorker.child.signalCode === null)
         return
+    if(audfprintWorker)
+        process.removeListener('exit', audfprintWorker.stop)
     const { exe, preArgs } = splitCommand(env.NODE_COMMAND)
     const child = spawn(exe, [...preArgs, consts.AUDFPRINT_SCRIPT, '--wait'], { windowsHide: true })
     const stop = () => {

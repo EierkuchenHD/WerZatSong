@@ -261,7 +261,7 @@
     "threads_minimum_memory": "Sono liberi solo {free} GB di memoria, meno dei {kept} GB lasciati liberi per gli altri programmi più i {perThread} GB che servono a un thread mentre carica un file del database, quindi verrà usato un solo thread invece di {threads}.",
     "low_disk_space": "Sono liberi solo {free} GB su {drive}: il salvataggio di temp/, logs/ o della cache dei fingerprint potrebbe fallire, e con loro i risultati di questa ricerca.",
     "threads_left_free": "Vengono chiesti {threads} dei {total} thread del processore, lasciandone {left} agli altri programmi, che ora ne tengono occupati circa {busy}. --threads o THREADS nel file .env ne chiede un altro numero.",
-    "using_threads": "Utilizzo di {count} thread simultanei per l'elaborazione.",
+    "using_threads": "Utilizzo di un massimo di {count} thread simultanei per l'elaborazione.",
     "searching_files_with_mode": "Ricerca di {count} file audio in corso con la modalità: {modes}.",
     "searching_files_with_modes": "Ricerca di {count} file audio in corso con le seguenti modalità: {modes}.",
     "audio_files_trim_notice": "I file audio verranno accorciati a {trim} secondi per tutte le modalità di ricerca.",
