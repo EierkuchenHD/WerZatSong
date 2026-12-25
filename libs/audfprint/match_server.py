@@ -43,11 +43,13 @@ once, in the middle of a file too.
 LOCAL MODIFICATION (quick copies): a request may add
 "copy": "<path>", a quick copy of the file to match against instead of
 unpacking the file (see table_copy.py), or
-"make": {"path": "<path>", "room": <bytes>}, where to put a new one. The copy
+"make": {"path": "<path>", "room": <bytes>, "wait": <true or false>}, where to
+put a new one and whether to wait for the disk while writing it. The copy
 is made after the reply and written beside the next request, and reported on a
 line of its own: {"copied": "<.pklz path>", "size": <bytes>}, with size 0 when
-none is made. A search never waits for the disk because of a copy, and a later
-one makes those that are missing, so none is made
+none is made. A search never waits for the disk because of a copy, only the
+thread that writes it does. A later search makes those that are missing, so
+none is made
   - while the one before is still being written, and one that is not written
     within COPY_SECONDS_LEFT after the search is given up;
   - when the file came from the disk at less than "make"'s "pace", in bytes per
@@ -411,12 +413,13 @@ class _CopyWriter(object):
         size, write = made or (0, None)
         _reply({"copied": dbasename, "size": size})
         if write is not None:
-            self._thread = threading.Thread(target=self._write, args=(write,))
+            self._thread = threading.Thread(
+                target=self._write, args=(write, bool(where.get('wait'))))
             self._thread.start()
 
-    def _write(self, write):
+    def _write(self, write, wait):
         try:
-            write(self._give_up)
+            write(self._give_up, wait)
         except Exception:
             # A full disk, say. There is no copy then, and the next search
             # tries again.

@@ -50,6 +50,8 @@ _ALIGN = 64
 _ROWS_AT_ONCE = 2048
 _PAGE = 4096
 _WRITE_SIZE = 4 << 20
+# How much of a copy that waits for the disk is written before it does.
+_UNWRITTEN_SIZE = 16 << 20
 # Counted little-endian, as the machines WerZatSong runs on do.
 _PARTS = {'counts': np.uint8, 'entries': np.uint32, 'hashesperid': np.uint32,
           'name_ends': np.uint32, 'nameless': np.uint8, 'names': np.uint8}
@@ -124,7 +126,8 @@ def write_copy(table, path, source, identity, room):
         Returns (its size, a function that writes it), so that a caller can do
         that beside other work: everything it needs has been taken out of the
         table by then. The function is given one that says whether to give up,
-        and asks it every few MB. None when the table cannot have a copy.
+        and asks it every few MB, and whether to wait for the disk (see
+        utils/tableCopies.js). None when the table cannot have a copy.
     """
     names = table.names
     if not isinstance(names, list) or len(names) != len(table.hashesperid) \
@@ -167,16 +170,19 @@ def write_copy(table, path, source, identity, room):
         return None
     head = json.dumps(header).encode('utf-8')
 
-    def write(give_up):
+    def write(give_up, wait=False):
         partial = '%s.%d.partial' % (path, os.getpid())
         try:
             with open(partial, 'wb', buffering=0) as out:
                 _write_all(out, MAGIC + len(head).to_bytes(8, 'little') + head,
-                           give_up)
+                           give_up, wait)
                 for name, part in data.items():
                     offset = int(blank[name][0])
-                    _write_all(out, bytes(offset - out.tell()), give_up)
-                    _write_all(out, part, give_up)
+                    _write_all(out, bytes(offset - out.tell()), give_up,
+                               wait)
+                    _write_all(out, part, give_up, wait)
+                if wait:
+                    os.fsync(out.fileno())
             os.replace(partial, path)
         except Exception:
             try:
@@ -196,12 +202,15 @@ def _checksum(parts):
     return crc
 
 
-def _write_all(out, data, give_up):
+def _write_all(out, data, give_up, wait):
     view = memoryview(data).cast('B') if len(data) else b''
     while len(view):
         if give_up():
             raise InterruptedError(out.name)
+        before = out.tell()
         view = view[out.write(view[:_WRITE_SIZE]):]
+        if wait and before // _UNWRITTEN_SIZE != out.tell() // _UNWRITTEN_SIZE:
+            os.fsync(out.fileno())
 
 
 class _Names(object):
@@ -271,11 +280,11 @@ class TableCopy(object):
         """ Raises ValueError when a part of the copy never reached the disk.
             Windows keeps what is written in memory for a while, and after a
             power cut a file can have its name and its length but zeros where
-            the rest should be. Waiting for the disk with every copy would make
-            the first search of a database slower, so that is looked for here:
-            no entry is ever 0, so one from each 4 KB the disk is written in
-            is enough to see it. Counts that are missing no longer add up to the
-            number of entries, and the rest has a checksum. """
+            the rest should be. Not every copy waits for the disk, so that is
+            looked for here: no entry is ever 0, so one from each 4 KB the disk
+            is written in is enough to see it. Counts that are missing no
+            longer add up to the number of entries, and the rest has a
+            checksum. """
         entries = parts['entries']
         if not (entries[::_PAGE // 4].all() and entries[-1:].all()
                 and _checksum(parts) == crc32):

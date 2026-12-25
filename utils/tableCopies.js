@@ -23,10 +23,17 @@
  * for it: when it is slow, and the files are not in memory yet, a search spends
  * its time reading, and a copy written meanwhile would make it take longer. The
  * next search, which finds the files in memory, makes them.
+ *
+ * What is written stays in memory for a while before it is on the disk. Once too
+ * much of it waits there (1 GB on a computer with 32 GB of memory), Windows makes
+ * everything that is written to the drive wait for seconds, the search's own
+ * files too. So the first copies of a search, up to WAITING_BYTES, are left to
+ * the system, and the others wait for the disk while they are written.
  */
 
 const crypto = require('node:crypto')
 const { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, statSync, statfsSync, unlinkSync } = require('node:fs')
+const { totalmem } = require('node:os')
 const { dirname, join, resolve } = require('node:path')
 const consts = require('./consts')
 
@@ -42,6 +49,7 @@ const KEPT_FREE_BYTES = 20 * GIGABYTE
 // What a drive reads per second at least, all matchers together, for copies to
 // be written to it at the same time: hard disks are well below, SSDs above.
 const BUSY_DRIVE_BYTES = 200 * 2 ** 20
+const WAITING_BYTES = totalmem() / 64
 
 const VERIFIED_FILE = join(consts.CACHE_FOLDER, 'pklz-verified.json')
 const VERIFIED_VERSION = 1
@@ -175,7 +183,8 @@ function driveOf(path){
  * The copies for one search. paths: its database files. verified: see
  * readVerified(). readers: how many are read at the same time. Returns
  *   ready: Map(path -> its copy) of the files that are matched with one;
- *   place(path): where to put a new copy, or null for none: { path, room } and,
+ *   place(path): where to put a new copy, or null for none: { path, room, wait }
+ *     (wait: whether to wait for the disk while it is written, see the top) and,
  *     when it is on the file's own drive, the least pace, in bytes per second,
  *     the file has to have been read at (see the top);
  *   made(path, bytes): how large it gets (0: none is made);
@@ -253,6 +262,7 @@ function planCopies(paths, verified, readers = 1){
     const reserved = new Map()
     const made = new Map()
     const drive = driveOf(COPIES_FOLDER)
+    let waiting = 0
     plan.place = path => {
         const name = names.get(path)
         if(!name || reserved.has(path))
@@ -263,7 +273,12 @@ function planCopies(paths, verified, readers = 1){
             return null
         room -= set - replaced
         reserved.set(path, set)
-        return { path: join(COPIES_FOLDER, name), room: set, ...(driveOf(path) === drive ? { pace: BUSY_DRIVE_BYTES / readers } : {}) }
+        // About what the copy takes: as much as its file.
+        const size = Number(name.split('-')[1])
+        const wait = waiting + size > WAITING_BYTES
+        if(!wait)
+            waiting += size
+        return { path: join(COPIES_FOLDER, name), room: set, wait, ...(driveOf(path) === drive ? { pace: BUSY_DRIVE_BYTES / readers } : {}) }
     }
     plan.made = (path, bytes) => {
         if(!reserved.has(path))

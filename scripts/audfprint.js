@@ -92,7 +92,10 @@ const CHECKPOINT_FILE = join(consts.TEMP_FOLDER, '_checkpoint.ndjson')
 const CHECKPOINT_VERSION = 3
 const APPEND_CHUNK_BYTES = 1 << 20
 const STDERR_TAIL_BYTES = 4096
-const COPIES_WAIT_MS = 60_000
+// How long the search's end waits for the quick copies still being written. A
+// matcher gives up its copy sooner, but not while a slow drive is writing what
+// it was given; the next search deletes what is left of such a copy.
+const COPIES_WAIT_MS = 2000
 const FIRST_MATCHERS = 3
 const JOIN_MS = 1000
 // Printed when every match is in temp/_results.ndjson: werzatsong.js goes on
@@ -553,11 +556,10 @@ function run(options){
         }
         // From here on werzatsong.js can show the results.
         console.log(SEARCHED_LINE)
-        // The quick copies still being written, which takes a moment.
-        await Promise.all([...running].map(({ child }) => new Promise(resolve => {
-            child.on('close', resolve)
-            setTimeout(resolve, COPIES_WAIT_MS).unref()
-        })))
+        // The quick copies still being written. The matchers that are not done
+        // by then are stopped when this program ends (see below).
+        const written = Promise.all([...running].map(({ child }) => new Promise(resolve => child.on('close', resolve))))
+        await Promise.race([written, new Promise(resolve => setTimeout(resolve, COPIES_WAIT_MS))])
         const { count, bytes } = copies.finished()
         if(count > 0)
             console.log(t('quick_copies_made', { count, size: (bytes / 2 ** 30).toFixed(1), folder: COPIES_FOLDER }))
