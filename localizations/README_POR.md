@@ -932,7 +932,9 @@ A maioria das configurações é uma opção definida para toda busca, como `SHI
 | `SUMMARY_ORDER` | *Opcional:* a ordem das correspondências do Audfprint no `!summary`, `song` ou `strongest`, e `song` quando vazio (ver [Os arquivos da busca inteira](#os-arquivos-da-busca-inteira)). |
 | `LADDER` | *Opcional:* as escadas que dão os rótulos do Audfprint, escritas como com o `--ladder`, e `all` quando vazio (ver [Os rótulos do Audfprint](#os-rótulos-do-audfprint)). |
 | `WEBHOOK_STYLE` | *Opcional:* como os resultados do Audfprint chegam ao Discord, `songs` ou `summary`. Quando vazio, `songs` até 30 arquivos e `summary` acima disso (ver [O Audfprint no Discord](#o-audfprint-no-discord)). |
-| `SEQUENTIAL_MODES=on` | *Opcional:* roda primeiro os modos online e depois o Audfprint, em vez de tudo ao mesmo tempo. |
+| `SEQUENTIAL_MODES=on` | *Opcional:* roda primeiro os modos online, um depois do outro, e depois o Audfprint, em vez de tudo ao mesmo tempo. |
+| `QUICK_COPIES_GB=10` | *Opcional:* o espaço máximo, em GB, para as cópias rápidas dos arquivos do banco de dados, que deixam cada busca seguinte muito mais rápida. Elas ocupam mais ou menos o mesmo espaço que esses arquivos e podem ser apagadas a qualquer momento. `0` para nenhuma. |
+| `QUICK_COPIES_FOLDER=` | *Opcional:* a pasta das cópias rápidas, `cache` por padrão. Uma pasta em um SSD é a mais rápida. |
 | `FAST_INFLATE=off` | *Opcional:* não usa o isal mesmo quando ele está instalado. |
 | `VERIFY_CHECKSUMS=always` | *Opcional:* confere em toda busca se cada arquivo do banco de dados não está danificado. Sem essa configuração (e sem o isal), cada arquivo é conferido na primeira vez em que é lido e depois mais ou menos uma vez por mês, enquanto não mudar. Com o isal, cada arquivo é conferido toda vez de qualquer jeito. |
 | `DISK_PRIORITY=normal` | *Opcional, só no Windows:* lê o banco de dados com prioridade normal mesmo quando o WerZatSong herda uma prioridade de disco baixa do programa que o iniciou, o que deixa uma busca bem mais lenta. |

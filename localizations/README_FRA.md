@@ -932,7 +932,9 @@ La plupart des réglages sont une option réglée pour toutes les recherches, co
 | `SUMMARY_ORDER` | *Facultatif:* l'ordre des correspondances d'Audfprint dans `!summary`, `song` ou `strongest`, et `song` si vide (voir [Les fichiers de toute la recherche](#les-fichiers-de-toute-la-recherche)). |
 | `LADDER` | *Facultatif:* les échelles qui donnent les étiquettes d'Audfprint, écrites comme avec `--ladder`, et `all` si vide (voir [Les étiquettes d'Audfprint](#les-étiquettes-daudfprint)). |
 | `WEBHOOK_STYLE` | *Facultatif:* la façon dont les résultats d'Audfprint arrivent sur Discord, `songs` ou `summary`. Si vide, `songs` jusqu'à 30 fichiers et `summary` au-delà (voir [Audfprint sur Discord](#audfprint-sur-discord)). |
-| `SEQUENTIAL_MODES=on` | *Facultatif:* lance les modes en ligne d'abord et Audfprint ensuite, au lieu de tout en même temps. |
+| `SEQUENTIAL_MODES=on` | *Facultatif:* lance les modes en ligne d'abord, l'un après l'autre, et Audfprint ensuite, au lieu de tout en même temps. |
+| `QUICK_COPIES_GB=10` | *Facultatif:* la place maximale, en Go, pour les copies rapides des fichiers de la base de données, qui rendent chaque recherche suivante beaucoup plus rapide. Elles prennent à peu près autant de place que ces fichiers et peuvent être supprimées à tout moment. `0` pour aucune. |
+| `QUICK_COPIES_FOLDER=` | *Facultatif:* le dossier des copies rapides, `cache` par défaut. Un dossier sur un SSD est le plus rapide. |
 | `FAST_INFLATE=off` | *Facultatif:* n'utilise pas isal même quand il est installé. |
 | `VERIFY_CHECKSUMS=always` | *Facultatif:* vérifie à chaque recherche que chaque fichier de la base de données n'est pas abîmé. Sans ce réglage (et sans isal), chaque fichier est vérifié la première fois qu'il est lu, puis environ une fois par mois, tant qu'il ne change pas. Avec isal, chaque fichier est de toute façon vérifié à chaque fois. |
 | `DISK_PRIORITY=normal` | *Facultatif, Windows seulement:* lit la base de données en priorité normale même quand WerZatSong hérite d'une priorité de disque basse du programme qui l'a lancé, ce qui ralentit beaucoup une recherche. |

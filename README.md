@@ -932,7 +932,9 @@ Most settings are an option set for every search, like `SHIFTS=2` for `--shifts 
 | `SUMMARY_ORDER` | *Optional:* the order of the Audfprint matches in `!summary`, `song` or `strongest`, and `song` when empty (see [The files of the whole search](#the-files-of-the-whole-search)). |
 | `LADDER` | *Optional:* the ladders that give the Audfprint labels, written as with `--ladder`, and `all` when empty (see [Audfprint labels](#audfprint-labels)). |
 | `WEBHOOK_STYLE` | *Optional:* how the Audfprint results reach Discord, `songs` or `summary`. When empty, `songs` up to 30 files and `summary` above (see [Audfprint on Discord](#audfprint-on-discord)). |
-| `SEQUENTIAL_MODES=on` | *Optional:* runs the online modes first and Audfprint after them, instead of at the same time. |
+| `SEQUENTIAL_MODES=on` | *Optional:* runs the online modes first, one after the other, and Audfprint after them, instead of all at the same time. |
+| `QUICK_COPIES_GB=10` | *Optional:* the most room, in GB, for quick copies of the database files, which make every later search of them much faster. They take about as much room as the database files and can be deleted at any time. `0` for none. |
+| `QUICK_COPIES_FOLDER=` | *Optional:* the folder for the quick copies, `cache` by default. A folder on an SSD is the fastest. |
 | `FAST_INFLATE=off` | *Optional:* doesn't use isal even when it is installed. |
 | `VERIFY_CHECKSUMS=always` | *Optional:* checks every database file for damage on every search. Without it (and without isal), each file is checked the first time it's read and about once a month after that, as long as it doesn't change. With isal, every file is checked every time anyway. |
 | `DISK_PRIORITY=normal` | *Optional, Windows only:* reads the database at normal priority even when WerZatSong inherits a low disk priority from the program that started it, which slows a search down a lot. |

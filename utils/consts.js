@@ -79,6 +79,9 @@ const consts = {
     SHAZAM_SENT_FILE: join(ROOT_PATH, 'cache', 'shazam-sent.json')
 }
 
+// What scripts/audfprint.js prints when all the matches are there.
+consts.SEARCHED_LINE = 'WZS-EVENT {"event":"searched"}'
+
 // The formats FFmpeg may read a song as. FFmpeg goes by what a file holds, not
 // by its name, and a playlist named "song.mp3" would make it open the files
 // the playlist names, on other computers too. libs/audfprint/audio_read.py
